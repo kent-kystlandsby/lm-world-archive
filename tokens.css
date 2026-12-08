@@ -1,0 +1,155 @@
+/* Design tokens. The only place where raw colors, fonts, radii and shadows may appear.
+   Rules: design/DESIGN.md. Checked by scripts/design_check.py. */
+:root {
+  color-scheme: light dark;
+
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Noto Sans JP", sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Noto Sans JP", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Paper and ink */
+  --bg: #ffffff;
+  --bg-alt: #f1f2f4;
+  --surface: #ffffff;
+  --fill: rgba(14, 14, 16, 0.05);
+  --fill-strong: rgba(14, 14, 16, 0.1);
+  --label: #0e0e10;
+  --label-2: #55575e;
+  --label-3: #8b8d94;
+  --separator: rgba(14, 14, 16, 0.12);
+  --ink: #0e0e10;          /* large black fields (search band, footer) */
+  --on-ink: #ffffff;
+  --on-ink-2: rgba(255, 255, 255, 0.66);
+
+  /* One strong accent for links and primary actions */
+  --accent: #1f4bff;
+  --accent-hover: #1a3fe0;
+  --accent-text: #1f4bff;
+  --on-accent: #ffffff;
+  --highlight: rgba(31, 75, 255, 0.14);
+  --mark: rgba(255, 201, 39, 0.55);
+  --nav-bg: rgba(255, 255, 255, 0.82);
+  --scrim: rgba(14, 14, 16, 0.4);
+  --shadow-1: 0 6px 24px rgba(14, 14, 16, 0.1);
+  --shadow-2: 0 28px 72px rgba(14, 14, 16, 0.24);
+
+  /* Field colors: one per subject. Used as large blocks of color, each with its own ink. */
+  --c-government: #1f4bff;  --on-government: #ffffff;
+  --c-economy: #ffc927;     --on-economy: #0e0e10;
+  --c-education: #12c29a;   --on-education: #0e0e10;
+  --c-places: #ff5733;      --on-places: #0e0e10;
+  --c-people: #ff9fd0;      --on-people: #0e0e10;
+  --c-society: #8ed2ff;     --on-society: #0e0e10;
+  --c-other: #dcdde1;       --on-other: #0e0e10;
+  --tint: rgba(255, 255, 255, 0.28);   /* a lighter shape on a field color */
+  --shade: rgba(14, 14, 16, 0.14);     /* a darker shape on a field color */
+
+  /* Spreadsheet viewer: cell colors come from the workbook, so the paper stays white. */
+  --sheet-desk: var(--bg-alt);
+  --sheet-paper: #ffffff;
+  --sheet-grid: #d2d2d7;
+  --sheet-cell-line: rgba(0, 0, 0, 0.07);
+  --sheet-error: #8e8e93;
+  --sheet-selection: #1f4bff;
+  --sheet-selection-fill: rgba(31, 75, 255, 0.14);
+
+  /* City map: lines and blocks keep the workbook's colors, so the paper and labels stay light in both modes. */
+  --map-paper: #ffffff;
+  --map-label: #0e0e10;
+  --map-label-2: #55575e;
+  --map-halo: rgba(255, 255, 255, 0.92);
+  --map-outline: rgba(0, 0, 0, 0.12);
+  --map-casing: rgba(0, 0, 0, 0.28);
+  --map-line-shadow: rgba(0, 0, 0, 0.35);
+  --map-line-gloss: rgba(255, 255, 255, 0.38);
+  --map-station-fill: #ffffff;
+  --map-station-ring: #0e0e10;
+  --map-house: #8e8e93;
+  --map-building: #f2f2f4;
+  --map-building-line: rgba(0, 0, 0, 0.3);
+  --map-selection: #1f4bff;
+  --map-selection-fill: rgba(31, 75, 255, 0.16);
+  --map-sea: #e8f0f9;
+  --map-land: #d4dae3;
+  --map-land-2: #c8d2e2;
+  --map-land-3: #dbd6e5;
+  --map-land-4: #cadbd8;
+  --map-land-hover: #b9c4d6;
+  --map-land-selected: #aabcff;
+  --map-border: #ffffff;
+  --map-coast: rgba(0, 0, 0, 0.32);
+
+  --fs-display: clamp(52px, 7.4vw, 116px);
+  --fs-hero: clamp(40px, 6vw, 80px);
+  --fs-h1: clamp(32px, 4.4vw, 56px);
+  --fs-h2: clamp(24px, 2.8vw, 36px);
+  --fs-h3: 21px;
+  --fs-body: 17px;
+  --fs-callout: 15px;
+  --fs-footnote: 13px;
+  --fs-caption: 12px;
+  --lh-tight: 0.98;
+  --lh-heading: 1.2;
+  --lh-body: 1.75;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.015em;
+
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 24px;
+  --radius-xl: 40px;
+  --radius-pill: 980px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 144px;
+
+  --nav-h: 52px;
+  --content: 1080px;
+  --content-wide: 1320px;
+  --dur: 0.25s;
+  --dur-slow: 0.7s;
+  --ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0b0d;
+    --bg-alt: #17171a;
+    --surface: #1c1c20;
+    --fill: rgba(255, 255, 255, 0.07);
+    --fill-strong: rgba(255, 255, 255, 0.13);
+    --label: #f4f4f6;
+    --label-2: #a6a7ae;
+    --label-3: #84858c;
+    --separator: rgba(255, 255, 255, 0.16);
+    --ink: #000000;
+    --accent: #4d70ff;
+    --accent-hover: #5f7fff;
+    --accent-text: #7d97ff;
+    --highlight: rgba(77, 112, 255, 0.24);
+    --mark: rgba(255, 201, 39, 0.4);
+    --nav-bg: rgba(11, 11, 13, 0.82);
+    --scrim: rgba(0, 0, 0, 0.6);
+    --shadow-1: 0 6px 24px rgba(0, 0, 0, 0.5);
+    --shadow-2: 0 28px 72px rgba(0, 0, 0, 0.7);
+    --sheet-grid: #c7c7cc;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0s; --dur-slow: 0s; }
+}
