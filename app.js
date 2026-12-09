@@ -134,7 +134,8 @@
     setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(done) return;
       if(nation) svg.innerHTML=nation.areas.map(a=>`<path pathLength="1" d="${a.d}"/>`).join('');
-      setTimeout(morph,(ms('--dur-draw')||1600)+400);
+      // The lines move on as soon as they are drawn: no still frame in between (作者「最初の静止画ちょっと長い」).
+      setTimeout(morph,(ms('--dur-draw')||1200)+150);
     })),0);
     el.addEventListener('click',finish); addEventListener('keydown',finish,{once:true});
   })();
