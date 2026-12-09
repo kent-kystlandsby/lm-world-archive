@@ -8,7 +8,7 @@ window.ExcelView=(()=>{
   function render(r){
     let html=`${r.context?.length?`<div class="record-context">${r.context.map(c=>`<span>${esc(c)}</span>`).join('<span aria-hidden="true">›</span>')}</div>`:''}${r.readingNote?`<p class="reading-note">${esc(r.readingNote)}</p>`:''}<p><a class="link" href="${href(r.sheetId,r.cells?.find(c=>c.col>0)?.cell)}">元シートのこの位置を確認 ›</a>${r.onMap?`<a class="link map-link" href="./map.html#place=${encodeURIComponent(r.cells[0].cell)}">市内地図で見る ›</a>`:''}</p>`;
     if(r.kind==='diagram')return html+tree(r.diagram.nodes);
-    if(r.kind==='layout')return html+'<p class="muted">この範囲は原表として保存しています。人物や組織などの設定項目には自動変換していません。</p>';
+    if(r.kind==='layout')return html+'<p class="muted">この範囲は原表として保存しています。</p>';
     const cells=r.cells||[];const rows=new Map();for(const c of cells){if(!rows.has(c.row))rows.set(c.row,[]);rows.get(c.row).push(c);}
     if(r.profileType==='career') {
       html+='<ol class="career-timeline">'+[...rows.values()].filter(cs=>cs.some(c=>c.col!==1)).map(cs=>{

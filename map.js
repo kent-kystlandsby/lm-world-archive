@@ -364,7 +364,7 @@
   readColors();
   $('map-sheet').href = './sheet.html#' + new URLSearchParams({sheet:M.sheetId});
   $('map-layers').innerHTML = LAYERS.map(([k, name]) => `<label><input type="checkbox" data-layer="${k}" checked>${esc(name)}</label>`).join('');
-  $('map-footnote').textContent = `${M.sourceName} の ${M.sheetName} のセル配置から描いた地図です。道路・川・建物はセルの塗り、地下鉄は1マス幅の色の線、駅は線に接する「〜駅」「〜前」のセル（原表では路線の色の斜線模様）です。線と建物の色は原表のままで、距離や方位は測れません。PH は個人住宅（personal housing）の記号です。`;
+  $('map-footnote').textContent = `${M.sourceName} の ${M.sheetName} のセル配置から描いた地図です。道路・川・建物はセルの塗り、地下鉄は1マス幅の色の線、駅は線に接する「〜駅」「〜前」のセル（原表では路線の色の斜線模様）です。PH は個人住宅（personal housing）の記号です。`;
   $('map-loading').hidden = true;
   renderLines();
 

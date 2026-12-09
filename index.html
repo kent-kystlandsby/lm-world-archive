@@ -10,11 +10,11 @@
     <!-- All text: Noto Sans JP, thin weights (the author, 2026-12-09). Without it the system gothic is used. -->
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@200;300;400;500&amp;display=swap">
   <link rel="stylesheet" href="./tokens.css?v=bbd74e846581">
-  <link rel="stylesheet" href="./style.css?v=f77f2849b546">
-  <script src="./data.js?v=aeacc4e0a6aa" defer></script>
+  <link rel="stylesheet" href="./style.css?v=43ea3572ec16">
+  <script src="./data.js?v=ba717b46b07f" defer></script>
   <script src="./blocks.js?v=09eea22680d2" defer></script>
-  <script src="./excel-view.js?v=930b571cf0d7" defer></script>
-  <script src="./app.js?v=8281a311adb5" defer></script>
+  <script src="./excel-view.js?v=d25ae28cd5c7" defer></script>
+  <script src="./app.js?v=a996af2ecc9c" defer></script>
 </head>
 <body>
   <div id="intro" class="intro" aria-hidden="true"><svg id="intro-country" class="intro-country"></svg><p class="intro-name" lang="en">Welcome to Latin Mittlan</p></div>
@@ -91,7 +91,7 @@
   </main>
   <footer class="footer"><div class="footer-inner"><span>架空国家ラテンミトランの全て</span><span id="updated"></span><button id="about-open" class="link">このサイトについて</button><small class="footer-copy">© Kento Isomura, 2026</small></div></footer>
   <dialog id="detail"><div class="dialog-top"><button id="detail-close" class="icon-button" aria-label="詳細を閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="detail-content"></div></dialog>
-  <dialog id="about"><div class="dialog-top"><button id="about-close" class="icon-button" aria-label="説明を閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h2>このサイトについて</h2><p>ワークフォルダの資料名と、読み込み可能なOffice資料の本文を整理した百科事典です。元の設定にない情報は補っていません。</p><h3>読む・探す・残す</h3><p>分野や資料で絞り込み、カードを開くと本文と出典を確認できます。ブックマークはこのブラウザに保存されます。検索条件と詳細画面はURLで再表示できます。</p><h3>資料を更新する</h3><p>OneDriveの資料はFinderで「このデバイス上で常に保持する」にしてください。その後「サイトを開く.command」を実行すると索引が更新されます。PDFはページの画像、XMindは階層図、画像はそのまま表示します。</p><h3>出典をそのままに</h3><p>分野はファイル名からの仮分類です。Excelは資料・シート内の範囲ごとに構造を定義し、人物の経歴や企業のプロフィールをまとめて収録します。同じ行に横並びの別の表は分けています。地図は施設ごとに検索でき、元の配置はシートビューで確認できます。SmartArtの組織図は保存された親子接続を読み取っています。構造を確定していない範囲は「配置資料」として表示します。セルに貼られた画像（大学や企業のロゴ）は、その行の項目に表示します。スライドは図形の位置・色・文字から描き直しています。数式の再計算、グラフの完全再現には対応していません。検索項目の件数には別資料・別シートにある同じ対象も含まれ、世界内の実体の数とは異なります。</p><h3>Wikiページ</h3><p>国名は、国の設定のページ（ラテンミトラン連邦皇国のあらまし）では正式名の「ラテンミトラン連邦皇国」、ほかのページでは「ラテンミトラン」と表示しています（作者の決定。Wikiの元の表記は「ラテンミトラン皇国」）。登録したWikiページ（wikiwiki.jp）は、取り込み時に本文と画像を保存したスナップショットから表示します。見出しごとの本文、経営者・歴代代表の表の人物を検索できます。Wikiを更新したら scripts/web_sources.py --fetch で再取得してください。</p><p class="muted">外部サービスへの送信やアクセス解析は行っていません。</p></dialog>
+  <dialog id="about"><div class="dialog-top"><button id="about-close" class="icon-button" aria-label="説明を閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h2>このサイトについて</h2><p>ワークフォルダの資料名と、読み込み可能なOffice資料の本文を整理した百科事典です。</p><h3>読む・探す・残す</h3><p>分野や資料で絞り込み、カードを開くと本文と出典を確認できます。ブックマークはこのブラウザに保存されます。検索条件と詳細画面はURLで再表示できます。</p><h3>資料を更新する</h3><p>OneDriveの資料はFinderで「このデバイス上で常に保持する」にしてください。その後「サイトを開く.command」を実行すると索引が更新されます。PDFはページの画像、XMindは階層図、画像はそのまま表示します。</p><h3>出典をそのままに</h3><p>Excelは資料・シート内の範囲ごとに構造を定義し、人物の経歴や企業のプロフィールをまとめて収録します。同じ行に横並びの別の表は分けています。地図は施設ごとに検索でき、元の配置はシートビューで確認できます。SmartArtの組織図は保存された親子接続を読み取っています。構造を確定していない範囲は「配置資料」として表示します。セルに貼られた画像（大学や企業のロゴ）は、その行の項目に表示します。スライドは図形の位置・色・文字から描き直しています。</p><h3>Wikiページ</h3><p>国名は、国の設定のページ（ラテンミトラン連邦皇国のあらまし）では正式名の「ラテンミトラン連邦皇国」、ほかのページでは「ラテンミトラン」と表示しています（作者の決定。Wikiの元の表記は「ラテンミトラン皇国」）。登録したWikiページ（wikiwiki.jp）は、取り込み時に本文と画像を保存したスナップショットから表示します。見出しごとの本文、経営者・歴代代表の表の人物を検索できます。Wikiを更新したら scripts/web_sources.py --fetch で再取得してください。</p></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
