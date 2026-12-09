@@ -5,7 +5,7 @@ window.Blocks = (() => {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = n => Number(n).toLocaleString('ja-JP');
   const LIMIT = 40;
-  const TYPE = {table:'表', people:'一覧', matrix:'行と列の表', floors:'フロア表', tree:'階層図', slides:'スライド', pages:'PDFのページ', document:'本文', gallery:'画像', places:'地図の名前', layout:'配置資料', wiki:'Wikiページ', nationmap:'地図'};
+  const TYPE = {table:'表', people:'一覧', matrix:'行と列の表', floors:'フロア表', tree:'階層図', slides:'スライド', pages:'PDFのページ', document:'本文', gallery:'画像', places:'地図の名前', layout:'配置資料', wiki:'Wikiページ', nationmap:'地図', model:'3Dモデル'};
 
   let recordById = new Map();
   function setup(records) { recordById = new Map(records.map(r => [r.id, r])); }
@@ -31,7 +31,11 @@ window.Blocks = (() => {
 
   // A list of people or profiles: the name, then the first lines of what is written about them.
   function people(b, open) {
-    const rows = recordsOf(b);
+    // Careers come in the order of the people list: the most realistic first (scripts/plausibility.py), then the
+    // most ties to the rest of the archive (scripts/ties.py).
+    const ties = r => r.ties ? r.ties.links.length + r.ties.words.length : -1;
+    const realism = r => r.plausibility ? r.plausibility.score : -1;
+    const rows = recordsOf(b).slice().sort((x, y) => realism(y) - realism(x) || ties(y) - ties(x));
     const shown = open ? rows : rows.slice(0, LIMIT);
     return `<ul class="block-people">${shown.map(r => {
       const cells = (r.cells || []).filter(c => cellText(c).trim() && cellText(c).trim() !== r.title.trim());
@@ -82,11 +86,18 @@ window.Blocks = (() => {
   }
 
   function slides(b) {
-    return `<div class="block-slides">${b.slides.map((s, i) => `<figure><img src="${esc(s.src)}" alt="スライド${i + 1}" loading="lazy" width="${s.width}" height="${s.height}"><figcaption>スライド ${i + 1}${s.record ? ` · <button class="text-button" data-open="r:${s.record}">文字を読む</button>` : ''}</figcaption></figure>`).join('')}</div>`;
+    return `<div class="block-slides">${b.slides.map((s, i) => `<figure><img src="${esc(s.src)}" alt="スライド${s.n || i + 1}" loading="lazy" width="${s.width}" height="${s.height}"><figcaption>スライド ${s.n || i + 1}${s.record ? ` · <button class="text-button" data-open="r:${s.record}">文字を読む</button>` : ''}${(s.people || []).map(id => ` · <button class="text-button" data-open="r:${id}">この人の経歴 ›</button>`).join('')}</figcaption></figure>`).join('')}</div>`;
   }
 
   function pages(b) {
     return `<div class="block-pages">${b.pages.map((p, i) => `<figure><img src="${esc(p.src)}" alt="${i + 1}ページ目" loading="lazy" width="${p.width}" height="${p.height}"><figcaption>${i + 1}ページ</figcaption></figure>`).join('')}</div>`;
+  }
+
+  // A 3D model (LM.blend): the views Blender rendered (scripts/render_blend.py), the first one large,
+  // and where its buildings are on the city map (mapArea, outlined there).
+  function model(b) {
+    const link = b.mapArea ? `<p><a class="link" href="./map.html#area=${b.mapArea.join(',')}">市内地図でこの一帯を見る ›</a></p>` : '';
+    return `${link}<div class="block-model">${b.images.map(i => `<figure><img src="${esc(i.src)}" alt="${esc(i.caption)}" loading="lazy" width="${i.width}" height="${i.height}"><figcaption>${esc(i.caption)}</figcaption></figure>`).join('')}</div>`;
   }
 
   function documentBlock(b) {
@@ -140,7 +151,7 @@ window.Blocks = (() => {
   }
 
   function render(b, {open = false, sheetHref = '#', wikiAction = ''} = {}) {
-    const body = {table, people, matrix, floors, tree, slides, pages, document: documentBlock, gallery, places, layout, nationmap: nationMap}[b.type];
+    const body = {table, people, matrix, floors, tree, slides, pages, document: documentBlock, gallery, places, layout, nationmap: nationMap, model}[b.type];
     if (b.type === 'wiki') return `<p>${wikiAction}</p>`;
     return body ? body(b, open, sheetHref) : '';
   }
@@ -173,8 +184,8 @@ window.Blocks = (() => {
     return lines.join('\n');
   }
 
-  const size = b => b.type === 'nationmap' ? b.areas.filter(a => a.name).length : b.type === 'matrix' || b.type === 'floors' ? b.rows.length : b.type === 'tree' ? b.nodes.length : b.type === 'slides' ? b.slides.length : b.type === 'pages' ? b.pages.length : b.type === 'gallery' ? b.images.length : b.records.length;
-  const unit = b => ({matrix:'行', floors:'階', tree:'項目', slides:'枚', pages:'ページ', gallery:'枚', nationmap:'州・区域'}[b.type] || '件');
+  const size = b => b.type === 'nationmap' ? b.areas.filter(a => a.name).length : b.type === 'matrix' || b.type === 'floors' ? b.rows.length : b.type === 'tree' ? b.nodes.length : b.type === 'slides' ? b.slides.length : b.type === 'pages' ? b.pages.length : b.type === 'gallery' || b.type === 'model' ? b.images.length : b.records.length;
+  const unit = b => ({matrix:'行', floors:'階', tree:'項目', slides:'枚', pages:'ページ', gallery:'枚', model:'枚', nationmap:'州・区域'}[b.type] || '件');
 
   return {setup, render, markdown, TYPE, size, unit, recordsOf, nationPanel};
 })();

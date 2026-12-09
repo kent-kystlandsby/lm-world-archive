@@ -15,7 +15,7 @@
   const named = places.filter(p => !['station','house'].includes(p.kind)).sort((a, b) => b.box[2]*b.box[3] - a.box[2]*a.box[3]);
   const layers = {lines:true, stations:true, labels:true, houses:true, areas:true};
   const LAYERS = [['lines','路線'], ['stations','駅'], ['labels','建物・施設の名前'], ['houses',`個人住宅（PH） ${num(houses.length)}か所`], ['areas','道路・川・建物の色']];
-  let mode = 'map', cam = {x:0, y:0, zoom:.1}, view = {w:0, h:0}, colors = {}, selected = null, activeLine = null, drag = null, pinch = null, queued = false, hovered = null;
+  let mode = 'map', cam = {x:0, y:0, zoom:.1}, view = {w:0, h:0}, colors = {}, selected = null, activeLine = null, area = null, drag = null, pinch = null, queued = false, hovered = null;
   const pointers = new Map();
   const center = p => [p.box[0] + p.box[2]/2, p.box[1] + p.box[3]/2];
   const marker = p => p.at || center(p);
@@ -119,6 +119,11 @@
         ctx.save(); ctx.translate(0, -width*.12); ctx.strokeStyle = colors['map-line-gloss']; ctx.lineWidth = width*.28; ctx.stroke(); ctx.restore();
       }
       ctx.globalAlpha = 1;
+    }
+    if (area) {
+      // A district opened from elsewhere (#area=x,y,w,h: the 3D model of the business district): its outline.
+      const [x, y, w, h] = area;
+      ctx.strokeStyle = colors['map-selection']; ctx.lineWidth = 3*px; ctx.setLineDash([10*px, 6*px]); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
     }
     if (selected) {
       const pad = 4*px, [x, y, w, h] = selected.box;
@@ -235,6 +240,7 @@
     const links = [`<a class="link" href="${archive({view:'records', type:'r', item:p.record})}">アーカイブの項目を開く ›</a>`];
     if (p.kind !== 'house') links.push(`<a class="link" href="${archive({view:'records', query:p.name})}">この名前で横断検索 ›</a>`);
     links.push(`<a class="link" href="${cellLink(p)}">元シートのセルを見る ›</a>`);
+    if (inModel(p)) links.push(`<a class="link" href="${modelHref()}">この一帯の3Dモデルを見る ›</a>`);
     let body = '';
     if (p.kind === 'station') links.unshift(mode === 'map' ? '<button class="link" data-mode="diagram">路線図で見る ›</button>' : '<button class="link" data-mode="map">市内地図でこの駅を見る ›</button>');
     if (p.kind === 'station') {
@@ -265,12 +271,20 @@
   }
   function overview() {
     const count = k => places.filter(p => p.kind === k).length;
-    return `<p class="eyebrow">${esc(M.sourceName)} / ${esc(M.sheetName)}</p><h2>LM市内</h2><p>駅 ${num(count('station'))}・ビル ${num(count('building'))}・施設 ${num(count('place') + count('park'))}・通り ${num(count('street'))}・個人住宅 ${num(houses.length)}か所。地図の建物や駅を押すと、ここに詳細を表示します。</p>`;
+    return `<p class="eyebrow">${esc(M.sourceName)} / ${esc(M.sheetName)}</p><h2>LM市内</h2><p>駅 ${num(count('station'))}・ビル ${num(count('building'))}・施設 ${num(count('place') + count('park'))}・通り ${num(count('street'))}・個人住宅 ${num(houses.length)}か所。地図の建物や駅を押すと、ここに詳細を表示します。</p>${M.model ? modelNote() : ''}`;
+  }
+  // The 3D model LM.blend: its buildings stand in one district of this map (the author's word, M.model).
+  // The overview always offers it; the dashed outline (#area=…) shows where.
+  const modelHref = () => './index.html#' + new URLSearchParams({view:'theme', theme:M.model.theme, anchor:M.model.block});
+  const inModel = p => { if (!M.model) return false; const [x, y, w, h] = M.model.area, [px, py] = center(p); return px >= x && px <= x + w && py >= y && py <= y + h; };
+  function modelNote() {
+    const shown = area && area.join() === M.model.area.join();
+    return `<h3>ビル街の3Dモデル</h3><p>${shown ? '点線の範囲は' : 'N Wエンド駅からサウスエンド駅までの、二本の川にはさまれた一帯は'}、作者によるとビル街の3Dモデル（${esc(M.model.source)}）の建物がある一帯です。</p><p class="map-model-links"><a class="link" href="${modelHref()}">3Dモデルを見る ›</a>${shown ? '' : '<button class="link" data-model-area="1">地図で一帯を囲む ›</button>'}</p>`;
   }
   function renderDetail() { $('map-detail').innerHTML = selected ? placeDetail(selected) : activeLine ? lineDetail(lineById.get(activeLine)) : overview(); }
   function renderLines() { $('map-lines').innerHTML = M.lines.map(l => `<button class="map-line${l.id === activeLine ? ' active' : ''}" data-line="${l.id === activeLine ? '' : l.id}" aria-pressed="${l.id === activeLine}"><span class="map-swatch" style="background:${l.color}"></span>${esc(l.name)}<small>${l.loop ? '環状・' : ''}${num(l.stations.length)}駅</small></button>`).join(''); }
   function save() {
-    const params = new URLSearchParams({...(mode === 'diagram' ? {view:'diagram'} : {}), ...(selected ? {place:selected.id} : {}), ...(activeLine ? {line:activeLine} : {})});
+    const params = new URLSearchParams({...(mode === 'diagram' ? {view:'diagram'} : {}), ...(selected ? {place:selected.id} : {}), ...(activeLine ? {line:activeLine} : {}), ...(area ? {area:area.join(',')} : {})});
     try { history.replaceState(null, '', params.size ? '#' + params : location.pathname); } catch { /* file:// */ }
   }
   function select(p, move=false) {
@@ -355,8 +369,9 @@
   renderLines();
 
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-line],[data-place],[data-result],[data-view],[data-mode]');
+    const el = e.target.closest('[data-line],[data-place],[data-result],[data-view],[data-mode],[data-model-area]');
     if (!el) return;
+    if (el.dataset.modelArea) { const [x, y, w, h] = area = M.model.area; if (mode !== 'map') { mode = 'map'; showMode(); } fitTo([x - 150, y - 150, x + w + 150, y + h + 150]); renderDetail(); save(); return; }
     if (el.dataset.view || el.dataset.mode) setMode(el.dataset.view || el.dataset.mode);
     else if (el.dataset.result) { const r = results[Number(el.dataset.result)]; if (r) { if (r.place.kind !== 'station') activeLine = null; renderLines(); select(r.place, true); } }
     else if (el.dataset.place) select(byId.get(el.dataset.place), true);
@@ -421,9 +436,12 @@
     const params = new URLSearchParams(location.hash.slice(1));
     mode = params.get('view') === 'diagram' && M.diagram ? 'diagram' : 'map'; showMode();
     activeLine = lineById.has(params.get('line')) ? params.get('line') : null; renderLines();
+    const a = (params.get('area') || '').split(',').map(Number);
+    area = a.length === 4 && a.every(Number.isFinite) && a[2] > 0 && a[3] > 0 ? a : null;
     const p = byId.get(params.get('place'));
     if (p) { selected = p; renderDetail(); if (mode === 'map') { fitTo(extent); focus(p); } else redraw(); }
     else if (activeLine) selectLine(activeLine, mode === 'map');
+    else if (area && mode === 'map') { selected = null; renderDetail(); fitTo([area[0] - 150, area[1] - 150, area[0] + area[2] + 150, area[1] + area[3] + 150]); }
     else { selected = null; renderDetail(); if (mode === 'map') fitTo(extent); else redraw(); }
   }
   window.addEventListener('hashchange', restore);

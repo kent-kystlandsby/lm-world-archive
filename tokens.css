@@ -3,46 +3,59 @@
 :root {
   color-scheme: light dark;
 
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Noto Sans JP", sans-serif;
-  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Noto Sans JP", sans-serif;
+  --font-display: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", sans-serif;
+  --font-text: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Noto Sans JP", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Paper and ink */
+  /* Look: the rules of an academic press site (MIT Press Direct, the author's model, 2026-12-09): white and light
+     greys, black bold grotesque type, thin rules under headings, square corners and grey square buttons. Color
+     comes from the material itself (maps, logos, slides), as covers do there. One vivid accent: vermilion
+     (朱色), the author's choice (2026-12-09), not the model's own green. */
   --bg: #ffffff;
-  --bg-alt: #f1f2f4;
+  --bg-alt: #eff0f1;        /* the light grey band behind a page's head */
   --surface: #ffffff;
-  --fill: rgba(14, 14, 16, 0.05);
-  --fill-strong: rgba(14, 14, 16, 0.1);
-  --label: #0e0e10;
-  --label-2: #55575e;
-  --label-3: #8b8d94;
-  --separator: rgba(14, 14, 16, 0.12);
-  --ink: #0e0e10;          /* large black fields (search band, footer) */
-  --on-ink: #ffffff;
-  --on-ink-2: rgba(255, 255, 255, 0.66);
+  --fill: rgba(0, 0, 0, 0.05);
+  --fill-strong: rgba(0, 0, 0, 0.1);
+  --label: #111111;
+  --label-2: #5a5d60;
+  --label-3: #8a8d90;
+  --separator: rgba(0, 0, 0, 0.12);
+  --rule: #c9ccd0;          /* the thin rule under a section's heading, the search field's edge */
+  --ink: #e3e5e7;           /* grey bands: the current menu entry, the footer, the units band, small labels */
+  --on-ink: #111111;
+  --on-ink-2: #55585b;
 
-  /* One strong accent for links and primary actions */
-  --accent: #1f4bff;
-  --accent-hover: #1a3fe0;
-  --accent-text: #1f4bff;
+  /* The one accent, used freely: vermilion (朱色, leaning to red so it does not read as orange) as a fill with
+     white text (primary buttons, labels), as lines (the current menu entry's underline, the bar under section
+     headings, the opening's lines), as type (the home title's name, titles under the cursor, links and small
+     headings: 4.6:1 on white), and as light tints for highlights. */
+  --accent: #d9381e;
+  --accent-hover: #bb2e17;
+  --accent-text: #d9381e;
   --on-accent: #ffffff;
-  --highlight: rgba(31, 75, 255, 0.14);
-  --mark: rgba(255, 201, 39, 0.55);
-  --nav-bg: rgba(255, 255, 255, 0.82);
-  --scrim: rgba(14, 14, 16, 0.4);
-  --shadow-1: 0 6px 24px rgba(14, 14, 16, 0.1);
-  --shadow-2: 0 28px 72px rgba(14, 14, 16, 0.24);
+  --highlight: rgba(217, 56, 30, 0.1);
+  --mark: rgba(217, 56, 30, 0.18);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --scrim: rgba(0, 0, 0, 0.36);
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --shadow-2: 0 18px 48px rgba(0, 0, 0, 0.16);
 
-  /* Field colors: one per subject. Used as large blocks of color, each with its own ink. */
-  --c-government: #1f4bff;  --on-government: #ffffff;
-  --c-economy: #ffc927;     --on-economy: #0e0e10;
-  --c-education: #12c29a;   --on-education: #0e0e10;
-  --c-places: #ff5733;      --on-places: #0e0e10;
-  --c-people: #ff9fd0;      --on-people: #0e0e10;
-  --c-society: #8ed2ff;     --on-society: #0e0e10;
-  --c-other: #dcdde1;       --on-other: #0e0e10;
-  --tint: rgba(255, 255, 255, 0.28);   /* a lighter shape on a field color */
-  --shade: rgba(14, 14, 16, 0.14);     /* a darker shape on a field color */
+  /* Field colors: light greys only, a step apart; the state shapes (--shape) and the names tell fields apart. */
+  --c-government: #e3e5e7;  --on-government: #111111;
+  --c-education: #eceeef;   --on-education: #111111;
+  --c-people: #dcdfe2;      --on-people: #111111;
+  --c-places: #e8eaec;      --on-places: #111111;
+  --c-economy: #f0f1f2;     --on-economy: #111111;
+  --c-society: #d5d8db;     --on-society: #111111;
+  --c-other: #f3f4f5;       --on-other: #111111;
+  /* The shape drawn on each field color: a faint darker shape (lighter in dark mode). */
+  --deco-government: var(--deco-dark); --deco-economy: var(--deco-dark); --deco-education: var(--deco-dark); --deco-places: var(--deco-dark);
+  --deco-people: var(--deco-dark); --deco-society: var(--deco-dark); --deco-other: var(--deco-dark);
+  --deco-light: rgba(255, 255, 255, 0.07);
+  --deco-dark: rgba(0, 0, 0, 0.05);
+  --hero-country: rgba(0, 0, 0, 0.035);   /* the large country behind the home title */
+  --tint: rgba(255, 255, 255, 0.5);    /* a lighter fill on a field color */
+  --shade: rgba(0, 0, 0, 0.1);     /* a darker fill or rule on a field color */
 
   /* Spreadsheet viewer: cell colors come from the workbook, so the paper stays white. */
   --sheet-desk: var(--bg-alt);
@@ -50,37 +63,37 @@
   --sheet-grid: #d2d2d7;
   --sheet-cell-line: rgba(0, 0, 0, 0.07);
   --sheet-error: #8e8e93;
-  --sheet-selection: #1f4bff;
-  --sheet-selection-fill: rgba(31, 75, 255, 0.14);
+  --sheet-selection: #111111;
+  --sheet-selection-fill: rgba(217, 56, 30, 0.12);
 
   /* City map: lines and blocks keep the workbook's colors, so the paper and labels stay light in both modes. */
   --map-paper: #ffffff;
-  --map-label: #0e0e10;
-  --map-label-2: #55575e;
+  --map-label: #111111;
+  --map-label-2: #5a5d60;
   --map-halo: rgba(255, 255, 255, 0.92);
   --map-outline: rgba(0, 0, 0, 0.12);
   --map-casing: rgba(0, 0, 0, 0.28);
   --map-line-shadow: rgba(0, 0, 0, 0.35);
   --map-line-gloss: rgba(255, 255, 255, 0.38);
   --map-station-fill: #ffffff;
-  --map-station-ring: #0e0e10;
+  --map-station-ring: #111111;
   --map-house: #8e8e93;
   --map-building: #f2f2f4;
   --map-building-line: rgba(0, 0, 0, 0.3);
-  --map-selection: #1f4bff;
-  --map-selection-fill: rgba(31, 75, 255, 0.16);
-  --map-sea: #e8f0f9;
-  --map-land: #d4dae3;
-  --map-land-2: #c8d2e2;
-  --map-land-3: #dbd6e5;
-  --map-land-4: #cadbd8;
-  --map-land-hover: #b9c4d6;
-  --map-land-selected: #aabcff;
+  --map-selection: #111111;
+  --map-selection-fill: rgba(217, 56, 30, 0.14);
+  --map-sea: #f4f5f6;
+  --map-land: #dfe2e5;
+  --map-land-2: #d3d7db;
+  --map-land-3: #e8eaec;
+  --map-land-4: #cbcfd3;
+  --map-land-hover: #bfc4c9;
+  --map-land-selected: #f4c2b8;
   --map-border: #ffffff;
   --map-coast: rgba(0, 0, 0, 0.32);
 
   --fs-display: clamp(52px, 7.4vw, 116px);
-  --fs-hero: clamp(40px, 6vw, 80px);
+  --fs-hero: clamp(36px, 5.2vw, 68px);
   --fs-h1: clamp(32px, 4.4vw, 56px);
   --fs-h2: clamp(24px, 2.8vw, 36px);
   --fs-h3: 21px;
@@ -88,22 +101,25 @@
   --fs-callout: 15px;
   --fs-footnote: 13px;
   --fs-caption: 12px;
-  --lh-tight: 0.98;
+  --lh-tight: 1.12;
   --lh-heading: 1.2;
   --lh-body: 1.75;
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-  --weight-heavy: 800;
-  --tracking-display: -0.035em;
-  --tracking-heading: -0.015em;
+  /* Thin type throughout, matched to the opening's welcome line (the author, 2026-12-09). Body text stays at 300
+     so it reads at small sizes; emphasis is 500, never heavier; large display type is light (300). */
+  --weight-thin: 200;      /* the opening's welcome line */
+  --weight-regular: 300;
+  --weight-medium: 400;
+  --weight-semibold: 500;
+  --weight-bold: 500;
+  --weight-heavy: 300;     /* large display type: the home title, big numbers, tile names */
+  --tracking-display: -0.01em;
+  --tracking-heading: -0.01em;
 
-  --radius-s: 8px;
-  --radius-m: 14px;
-  --radius-l: 24px;
-  --radius-xl: 40px;
-  --radius-pill: 980px;
+  --radius-s: 0;
+  --radius-m: 0;
+  --radius-l: 0;
+  --radius-xl: 0;
+  --radius-pill: 0;   /* buttons and chips are square too */
 
   --space-1: 4px;
   --space-2: 8px;
@@ -121,35 +137,53 @@
   --content-wide: 1320px;
   --dur: 0.25s;
   --dur-slow: 0.7s;
+  --dur-draw: 1.6s;   /* the opening: how long the country's lines take to draw */
   --ease: cubic-bezier(0.28, 0.11, 0.32, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-color-scheme: dark) {
+  /* The same rules in the dark: near-black paper, dark grey bands, white type, a lighter vermilion for small text. */
   :root {
-    --bg: #0b0b0d;
-    --bg-alt: #17171a;
-    --surface: #1c1c20;
-    --fill: rgba(255, 255, 255, 0.07);
-    --fill-strong: rgba(255, 255, 255, 0.13);
-    --label: #f4f4f6;
-    --label-2: #a6a7ae;
-    --label-3: #84858c;
-    --separator: rgba(255, 255, 255, 0.16);
-    --ink: #000000;
-    --accent: #4d70ff;
-    --accent-hover: #5f7fff;
-    --accent-text: #7d97ff;
-    --highlight: rgba(77, 112, 255, 0.24);
-    --mark: rgba(255, 201, 39, 0.4);
-    --nav-bg: rgba(11, 11, 13, 0.82);
+    --bg: #121314;
+    --bg-alt: #1b1c1e;
+    --surface: #1f2022;
+    --fill: rgba(255, 255, 255, 0.06);
+    --fill-strong: rgba(255, 255, 255, 0.12);
+    --hero-country: rgba(255, 255, 255, 0.04);
+    --label: #f2f2f2;
+    --label-2: #a8abae;
+    --label-3: #85888b;
+    --separator: rgba(255, 255, 255, 0.14);
+    --rule: #3b3d40;
+    --ink: #26282a;
+    --on-ink: #f2f2f2;
+    --on-ink-2: #a8abae;
+    --accent: #d9381e;
+    --accent-hover: #ef4a2e;
+    --accent-text: #ff6e55;
+    --on-accent: #ffffff;
+    --highlight: rgba(255, 90, 64, 0.2);
+    --mark: rgba(255, 90, 64, 0.32);
+    --nav-bg: rgba(18, 19, 20, 0.88);
     --scrim: rgba(0, 0, 0, 0.6);
-    --shadow-1: 0 6px 24px rgba(0, 0, 0, 0.5);
-    --shadow-2: 0 28px 72px rgba(0, 0, 0, 0.7);
+    --shadow-1: 0 6px 24px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 28px 72px rgba(0, 0, 0, 0.6);
     --sheet-grid: #c7c7cc;
+    --map-paper: #ffffff;
+    --c-government: #2a2c2e;  --on-government: #f2f2f2;
+    --c-education: #232527;   --on-education: #f2f2f2;
+    --c-people: #303235;      --on-people: #f2f2f2;
+    --c-places: #27292b;      --on-places: #f2f2f2;
+    --c-economy: #1f2123;     --on-economy: #f2f2f2;
+    --c-society: #35383b;     --on-society: #f2f2f2;
+    --c-other: #1d1e20;       --on-other: #f2f2f2;
+    --deco-dark: rgba(255, 255, 255, 0.05);
+    --tint: rgba(255, 255, 255, 0.1);
+    --shade: rgba(255, 255, 255, 0.12);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur: 0s; --dur-slow: 0s; }
+  :root { --dur: 0s; --dur-slow: 0s; --dur-draw: 0s; }
 }

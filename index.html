@@ -3,20 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="架空の国家ラテンミトラン連邦皇国にまつわる設定、地図、企業、大学、人物経歴、新聞記事などの創作物を展示するウェブサイト。">
-  <title>LM世界アーカイブ</title>
-  <link rel="stylesheet" href="./tokens.css?v=237f78dc037d">
-  <link rel="stylesheet" href="./style.css?v=6e0309282670">
-  <script src="./data.js?v=3ade00f04cf1" defer></script>
-  <script src="./blocks.js?v=c17e85d57766" defer></script>
-  <script src="./excel-view.js?v=19ca394fdbd8" defer></script>
-  <script src="./app.js?v=e0ae357adecf" defer></script>
+  <meta name="description" content="現代の大西洋上の架空国家ラテンミトランにまつわる設定、地図、企業、大学、人物経歴、名刺、新聞記事などの創作物を展示するウェブサイト。">
+  <title>架空国家ラテンミトランの全て</title>
+  <!-- The opening plays once per tab, and never when the reader asks for less motion. -->
+  <script>try{document.documentElement.classList.add(sessionStorage.getItem('lm-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches?'opening-off':'opening');}catch(e){document.documentElement.classList.add('opening-off');}</script>
+    <!-- All text: Noto Sans JP, thin weights (the author, 2026-12-09). Without it the system gothic is used. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@200;300;400;500&amp;display=swap">
+  <link rel="stylesheet" href="./tokens.css?v=e08e988d04bb">
+  <link rel="stylesheet" href="./style.css?v=f77f2849b546">
+  <script src="./data.js?v=35bfe263239f" defer></script>
+  <script src="./blocks.js?v=09eea22680d2" defer></script>
+  <script src="./excel-view.js?v=930b571cf0d7" defer></script>
+  <script src="./app.js?v=f69af28a79e5" defer></script>
 </head>
 <body>
+  <div id="intro" class="intro" aria-hidden="true"><svg id="intro-country" class="intro-country"></svg><p class="intro-name" lang="en">Welcome to Latin Mittlan</p></div>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="globalnav">
     <div class="globalnav-inner">
-      <a href="#" class="brand">LM世界アーカイブ</a>
+      <a href="#" class="brand">架空国家ラテンミトランの全て</a>
       <nav class="globalnav-links" aria-label="メインメニュー">
         <button data-view="home" class="nav active">ホーム</button>
         <button class="nav" data-theme="country" data-nav="country">国の概要</button>
@@ -36,10 +41,10 @@
   <main id="main" tabindex="-1">
     <section id="home-view">
       <div class="home-hero">
+        <svg id="hero-country" class="hero-country" aria-hidden="true"></svg>
         <div class="home-hero-text">
-          <p class="eyebrow">架空国家の設定資料</p>
-          <h1 class="display">LM世界<br>アーカイブ</h1>
-          <p class="hero-description">ようこそ。架空の国家ラテンミトラン連邦皇国にまつわる設定、地図、企業、大学、人物経歴、新聞記事など、さまざまな創作物を展示するウェブサイトです。</p>
+          <h1 class="display"><span>架空国家</span><span>ラテンミトラン</span><span>の全て</span></h1>
+          <p class="hero-description">ようこそ。現代の大西洋上の架空国家ラテンミトランにまつわる設定、地図、企業、大学、人物経歴、名刺、新聞記事など、さまざまな創作物を展示するウェブサイトです。</p>
           <form id="hero-search" class="search-field" role="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hero-query" aria-label="設定や資料を検索" placeholder="地名、企業、大学、人物を検索"><button type="submit" class="button-primary">検索</button></form>
           <div class="stats" id="stats"></div>
         </div>
@@ -51,7 +56,7 @@
         <div id="start-cards" class="start-cards"></div>
       </section>
       <section class="home-wiki" aria-labelledby="wiki-title">
-        <div class="section-heading"><h2 id="wiki-title">Wikiから読む</h2><p id="wiki-intro">wikiwiki.jp に書いたラテンミトラン連邦皇国のページを、取り込んだ時点の本文・表・画像のまま読めます。</p></div>
+        <div class="section-heading"><h2 id="wiki-title">Wikiから読む</h2><p id="wiki-intro">wikiwiki.jp に書いたラテンミトランのページを、取り込んだ時点の本文・表・画像のまま読めます。</p></div>
         <div class="wiki-home"><div id="wiki-feature"></div><ol id="wiki-pages" class="wiki-pages"></ol></div>
       </section>
       <section class="home-units" aria-labelledby="units-title">
@@ -76,7 +81,7 @@
     <section id="explorer-view" hidden>
       <h1 class="page-title" id="explorer-title">検索</h1><p class="page-description" id="explorer-description"></p><div id="career-stats" hidden></div>
       <div class="explorer-tools"><label class="search-field search-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="query" type="search" aria-label="検索" placeholder="キーワードで絞り込む"><kbd>/</kbd></label><button id="export" class="button-secondary">検索結果を保存</button></div>
-      <div class="filter-row"><label>分野<select id="category-select"><option value="">すべての分野</option></select></label><label>資料<select id="source-select"><option value="">すべての資料</option></select></label><label id="section-label">シート・区分<select id="section-select"><option value="">すべて</option></select></label><label>項目の種類<select id="kind-select"><option value="">すべての種類</option></select></label><label>表示順<select id="sort-select"><option value="source">資料順</option><option value="name">名前順</option></select></label><button class="text-button" id="reset">条件をクリア</button></div>
+      <div class="filter-row"><label>分野<select id="category-select"><option value="">すべての分野</option></select></label><label>資料<select id="source-select"><option value="">すべての資料</option></select></label><label id="section-label">シート・区分<select id="section-select"><option value="">すべて</option></select></label><label>項目の種類<select id="kind-select"><option value="">すべての種類</option></select></label><label>表示順<select id="sort-select"><option value="source">資料順</option><option value="name">名前順</option><option value="ties" id="sort-ties" hidden>つながりの多い順</option></select></label><button class="text-button" id="reset">条件をクリア</button></div>
       <div id="quick-categories" class="chips" aria-label="分野の絞り込み"></div>
       <div class="results-header"><span id="result-count" role="status" aria-live="polite"></span><a id="sheet-link" class="link" hidden>元シートの配置を見る ›</a><div class="view-toggle" role="group" aria-label="表示形式"><button id="cards-button" class="selected" aria-pressed="true">カード</button><button id="table-button" aria-pressed="false">一覧</button></div></div>
       <div id="results"></div><div id="pagination" class="pagination"></div>
@@ -84,9 +89,9 @@
     <section id="page-view" hidden></section>
     <section id="topic-view" hidden></section>
   </main>
-  <footer class="footer"><div class="footer-inner"><span>LM世界アーカイブ</span><span id="updated"></span><button id="about-open" class="link">このアーカイブについて</button><small class="footer-copy">© Kento Isomura, 2026</small></div></footer>
+  <footer class="footer"><div class="footer-inner"><span>架空国家ラテンミトランの全て</span><span id="updated"></span><button id="about-open" class="link">このサイトについて</button><small class="footer-copy">© Kento Isomura, 2026</small></div></footer>
   <dialog id="detail"><div class="dialog-top"><button id="detail-close" class="icon-button" aria-label="詳細を閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="detail-content"></div></dialog>
-  <dialog id="about"><div class="dialog-top"><button id="about-close" class="icon-button" aria-label="説明を閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h2>このアーカイブについて</h2><p>ワークフォルダの資料名と、読み込み可能なOffice資料の本文を整理した百科事典です。元の設定にない情報は補っていません。</p><h3>読む・探す・残す</h3><p>分野や資料で絞り込み、カードを開くと本文と出典を確認できます。ブックマークはこのブラウザに保存されます。検索条件と詳細画面はURLで再表示できます。</p><h3>資料を更新する</h3><p>OneDriveの資料はFinderで「このデバイス上で常に保持する」にしてください。その後「サイトを開く.command」を実行すると索引が更新されます。PDFはページの画像、XMindは階層図、画像はそのまま表示します。</p><h3>出典をそのままに</h3><p>分野はファイル名からの仮分類です。Excelは資料・シート内の範囲ごとに構造を定義し、人物の経歴や企業のプロフィールをまとめて収録します。同じ行に横並びの別の表は分けています。地図は施設ごとに検索でき、元の配置はシートビューで確認できます。SmartArtの組織図は保存された親子接続を読み取っています。構造を確定していない範囲は「配置資料」として表示します。セルに貼られた画像（大学や企業のロゴ）は、その行の項目に表示します。スライドは図形の位置・色・文字から描き直しています。数式の再計算、グラフの完全再現には対応していません。検索項目の件数には別資料・別シートにある同じ対象も含まれ、世界内の実体の数とは異なります。</p><h3>Wikiページ</h3><p>国名は作者の決定により「ラテンミトラン連邦皇国」に統一して表示しています（Wikiの元の表記は「ラテンミトラン皇国」）。登録したWikiページ（wikiwiki.jp）は、取り込み時に本文と画像を保存したスナップショットから表示します。見出しごとの本文、経営者・歴代代表の表の人物を検索できます。Wikiを更新したら scripts/web_sources.py --fetch で再取得してください。</p><p class="muted">外部サービスへの送信やアクセス解析は行っていません。</p></dialog>
+  <dialog id="about"><div class="dialog-top"><button id="about-close" class="icon-button" aria-label="説明を閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h2>このサイトについて</h2><p>ワークフォルダの資料名と、読み込み可能なOffice資料の本文を整理した百科事典です。元の設定にない情報は補っていません。</p><h3>読む・探す・残す</h3><p>分野や資料で絞り込み、カードを開くと本文と出典を確認できます。ブックマークはこのブラウザに保存されます。検索条件と詳細画面はURLで再表示できます。</p><h3>資料を更新する</h3><p>OneDriveの資料はFinderで「このデバイス上で常に保持する」にしてください。その後「サイトを開く.command」を実行すると索引が更新されます。PDFはページの画像、XMindは階層図、画像はそのまま表示します。</p><h3>出典をそのままに</h3><p>分野はファイル名からの仮分類です。Excelは資料・シート内の範囲ごとに構造を定義し、人物の経歴や企業のプロフィールをまとめて収録します。同じ行に横並びの別の表は分けています。地図は施設ごとに検索でき、元の配置はシートビューで確認できます。SmartArtの組織図は保存された親子接続を読み取っています。構造を確定していない範囲は「配置資料」として表示します。セルに貼られた画像（大学や企業のロゴ）は、その行の項目に表示します。スライドは図形の位置・色・文字から描き直しています。数式の再計算、グラフの完全再現には対応していません。検索項目の件数には別資料・別シートにある同じ対象も含まれ、世界内の実体の数とは異なります。</p><h3>Wikiページ</h3><p>国名は、国の設定のページ（ラテンミトラン連邦皇国のあらまし）では正式名の「ラテンミトラン連邦皇国」、ほかのページでは「ラテンミトラン」と表示しています（作者の決定。Wikiの元の表記は「ラテンミトラン皇国」）。登録したWikiページ（wikiwiki.jp）は、取り込み時に本文と画像を保存したスナップショットから表示します。見出しごとの本文、経営者・歴代代表の表の人物を検索できます。Wikiを更新したら scripts/web_sources.py --fetch で再取得してください。</p><p class="muted">外部サービスへの送信やアクセス解析は行っていません。</p></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

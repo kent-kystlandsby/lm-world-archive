@@ -16,8 +16,9 @@ window.ExcelView=(()=>{
         return `<li><div class="career-year">${year?value(year):'<span class="muted">—</span>'}</div><div class="career-step">${entry?`<p>${value(entry)}</p>`:''}${note?`<p class="career-note">${value(note)}</p>`:''}</div></li>`;
       }).join('')+'</ol>';
     }
-    else if(r.kind==='company'&&rows.size>1&&cells.every(c=>c.col<=2)){
-      html+='<dl class="entity-fields">'+cells.filter(c=>c.col===2).map(c=>`<div><dt>${esc(c.label||'補記')}</dt><dd>${value(c)}</dd></div>`).join('')+'</dl>';
+    else if((r.kind==='company'||r.kind==='organization')&&rows.size>1&&cells.every(c=>c.col<=2)&&cells.some(c=>c.col===2&&c.label)){
+      // A names the item, B is its value; an A cell alone (区分) heads the rows under it.
+      html+='<dl class="entity-fields">'+cells.filter(c=>c.col===2||c.label==='区分').map(c=>`<div><dt>${esc(c.label||'補記')}</dt><dd>${value(c)}</dd></div>`).join('')+'</dl>';
     }
     else if(r.kind==='company'&&cells.every(c=>c.label)){
       // Profile fields in source order; a property's use and a group company's CEO follow their own line.
@@ -27,8 +28,10 @@ window.ExcelView=(()=>{
     else if(rows.size===1){html+='<dl class="entity-fields">'+cells.map(c=>`<div><dt>${esc(c.label||'原表の記述')}</dt><dd>${value(c)}</dd></div>`).join('')+'</dl>';}
     else {
       const columns=[...new Set(cells.map(c=>c.col))].sort((a,b)=>a-b);
-      const heading=col=>cells.find(c=>c.col===col&&c.label)?.label||'';
-      html+=`<div class="table-scroll"><table class="entity-table">${columns.some(col=>heading(col))?`<thead><tr>${columns.map(col=>`<th>${esc(heading(col))}</th>`).join('')}</tr></thead>`:''}<tbody>${[...rows].map(([row,cs])=>`<tr>${columns.map(col=>{const c=cs.find(c=>c.col===col);return `<td>${c?value(c):''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
+      // Rows written as headings inside the range (架人: 学位|学歴|学歴年) are shown as headings where they stand.
+      const inner=cells.some(c=>c.label==='見出し');
+      const heading=col=>inner?'':cells.find(c=>c.col===col&&c.label)?.label||'';
+      html+=`<div class="table-scroll"><table class="entity-table">${columns.some(col=>heading(col))?`<thead><tr>${columns.map(col=>`<th>${esc(heading(col))}</th>`).join('')}</tr></thead>`:''}<tbody>${[...rows].map(([row,cs])=>{const head=cs.every(c=>c.label==='見出し');return `<tr>${columns.map(col=>{const c=cs.find(c=>c.col===col);return head?`<th scope="col">${c?value(c):''}</th>`:`<td>${c?value(c):''}</td>`;}).join('')}</tr>`;}).join('')}</tbody></table></div>`;
     }
     html+=`<details class="raw-cells"><summary>出典のセル番地・保存値を確認</summary><div class="table-scroll"><table class="detail-table"><thead><tr><th>セル</th><th>元の保存値</th></tr></thead><tbody>${cells.slice(0,200).map(c=>`<tr><td>${esc(c.cell)}</td><td>${esc(c.value)}${c.formula?`<span class="formula">数式: =${esc(c.formula)}</span>`:''}${c.value.trim()&&c.value.length<=100&&!/^[\d.,+%\s-]+$/.test(c.value)?`<br><button class="text-button" data-cross="${esc(c.value)}">この語を横断検索 ›</button>`:''}</td></tr>`).join('')}</tbody></table></div>${cells.length>200?'<p class="muted">セル一覧は先頭200件です。全体は元シートの配置ビューで確認できます。</p>':''}</details>`;
     return html;

@@ -48,6 +48,7 @@
 .map-detail { margin: var(--space-4) 0; padding: var(--space-4); background: var(--bg-alt); border-radius: var(--radius-l); font-size: var(--fs-footnote); }
 .map-detail h2 { font-size: var(--fs-h3); line-height: var(--lh-heading); margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
 .map-detail h3 { font-size: var(--fs-footnote); color: var(--label-2); margin: var(--space-4) 0 var(--space-2); }
+.map-model-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 .map-detail p { margin: 0 0 var(--space-2); color: var(--label-2); }
 .map-detail .map-actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin-top: var(--space-3); }
 .map-detail ul { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; }

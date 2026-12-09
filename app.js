@@ -33,7 +33,112 @@
   const originOf=b=>b.origin||[sourceById.get(b.sourceId)?.name,b.section].filter(Boolean).join(' · ');
   const originsOf=list=>[...new Set(list.map(b=>b.origin||sourceById.get(b.sourceId)?.name).filter(Boolean))];
   const expanded=new Set();
-  const FIELD=id=>`--field:var(--c-${id});--on-field:var(--on-${id})`;
+  // Each field is marked by a shape of the world itself instead of a stock circle or diamond: a state of the
+  // national map (scripts/nation_map.py), and for 都市・交通 the three subway lines (mapPreview). Which state
+  // stands for which field means nothing; it only keeps one shape per field. The shapes are masks
+  // (--shape-<field>), so their color is still a token (--tint, --shade, --field).
+  const SHAPE_OF={government:'首皇州',economy:'グエストニア州',education:'ミット州',people:'エカトリエン州',society:'ウェストファトメーラ州',other:'ミータリ州'};
+  (()=>{
+    const nation=D.blocks.find(b=>b.type==='nationmap'), svg=(box,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${box}'>${body}</svg>`)}")`;
+    const root=document.documentElement.style;
+    for(const [field,name] of Object.entries(SHAPE_OF)){
+      const area=nation?.areas.find(a=>a.name===name); if(!area) continue;
+      const n=area.d.match(/-?\d+(?:\.\d+)?/g).map(Number), xs=n.filter((_,i)=>i%2===0), ys=n.filter((_,i)=>i%2===1);
+      const [x,y]=[Math.min(...xs),Math.min(...ys)], w=Math.max(...xs)-x, h=Math.max(...ys)-y, m=Math.max(w,h);
+      root.setProperty('--shape-'+field,svg(`${x-(m-w)/2} ${y-(m-h)/2} ${m} ${m}`,`<path d='${area.d}'/>`));
+    }
+    const lines=D.mapPreview?.lines||[];
+    if(lines.length){
+      const pts=lines.flatMap(l=>l.path), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), [x,y]=[Math.min(...xs),Math.min(...ys)], w=Math.max(...xs)-x, h=Math.max(...ys)-y, m=Math.max(w,h)+3;
+      root.setProperty('--shape-places',svg(`${x-(m-w)/2} ${y-(m-h)/2} ${m} ${m}`,lines.map(l=>`<path d='M${l.path.map(p=>p.join(' ')).join(' L')}${l.loop?' Z':''}' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/>`).join('')));
+    }
+  })();
+  // Opening, once per tab (index.html decides). The country's states are drawn as thin lines; then each state's
+  // outline slides onto a real line of the page behind (the bar under the menu, the edges of the search field and of
+  // the field tiles, the top of the country band) and folds flat into it; then the white wall lifts and the page
+  // comes in, its own lines exactly where the country's lines came to rest. A click or a key skips it.
+  (()=>{
+    const el=document.getElementById('intro'), root=document.documentElement; if(!el) return;
+    if(!root.classList.contains('opening')){el.remove();return;}
+    try{sessionStorage.setItem('lm-intro','1');}catch(e){}
+    const nation=D.blocks.find(b=>b.type==='nationmap'), svg=document.getElementById('intro-country');
+    const ms=name=>parseFloat(getComputedStyle(root).getPropertyValue(name))*1000;
+    if(nation){const [x,y,w,h]=nation.viewBox;svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);}
+    else svg.remove();
+    let done=false, frame=0;
+    const finish=()=>{
+      if(done) return; done=true; cancelAnimationFrame(frame);
+      el.classList.add('land'); root.classList.remove('opening');
+      setTimeout(()=>el.classList.add('out'),ms('--dur-slow')*0.6||500);
+      setTimeout(()=>el.remove(),ms('--dur-slow')*1.8||1600);
+    };
+    // Lines of the page as they will stand once it has come in (entrance offsets are taken back out).
+    const segments=()=>{
+      const out=[], H=innerHeight, W=innerWidth;
+      const add=(x1,y1,x2,y2)=>{if(Math.max(y1,y2)>=0&&Math.min(y1,y2)<=H&&Math.max(x1,x2)>=0&&Math.min(x1,x2)<=W)out.push([x1,y1,x2,y2]);};
+      const box=node=>{const r=node.getBoundingClientRect(),t=new DOMMatrixReadOnly(getComputedStyle(node).transform);return {l:r.left-t.m41,r:r.right-t.m41,t:r.top-t.m42,b:r.bottom-t.m42};};
+      const nav=document.querySelector('.globalnav'); if(nav){const r=nav.getBoundingClientRect();add(0,r.bottom,W,r.bottom);}
+      const home=document.getElementById('home-view');
+      if(home&&!home.hidden){
+        const search=document.getElementById('hero-search'); if(search){const r=box(search);add(r.l,r.t,r.r,r.t);add(r.l,r.b,r.r,r.b);}
+        const mosaic=document.getElementById('mosaic');
+        if(mosaic){
+          const m=mosaic.getBoundingClientRect();
+          mosaic.querySelectorAll('.tile').forEach(t=>{
+            const [l,tp,w,h]=['left','top','width','height'].map(k=>parseFloat(t.style[k])/100);
+            const x1=m.left+m.width*l, y1=m.top+m.height*tp, x2=x1+m.width*w, y2=y1+m.height*h;
+            add(x1,y1,x2,y1); if(l>0.001) add(x1,y1,x1,y2);
+          });
+          add(m.left,m.bottom,m.right,m.bottom);
+        }
+        const band=document.getElementById('country-band'); if(band){const r=band.getBoundingClientRect();add(r.left,r.top,r.right,r.top);}
+      }
+      const main=document.querySelector('#main h1:not([hidden])'); if(!out.length&&main){const r=main.getBoundingClientRect();add(r.left,r.bottom,r.right,r.bottom);}
+      return out.sort((p,q)=>(p[1]+p[3])-(q[1]+q[3])||(p[0]-q[0]));
+    };
+    const morph=()=>{
+      if(done||!nation) return finish();
+      const lines=segments(); if(!lines.length) return finish();
+      // From the map's units to the screen: the outline stays exactly where it was drawn.
+      const r=svg.getBoundingClientRect(), [vx,vy,vw,vh]=nation.viewBox, k=Math.min(r.width/vw,r.height/vh);
+      const ox=r.left+(r.width-vw*k)/2, oy=r.top+(r.height-vh*k)/2;
+      const shapes=nation.areas.map(a=>a.d.split(/(?=M)/).map(part=>{const n=(part.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);const pts=[];for(let i=0;i+1<n.length;i+=2)pts.push([ox+(n[i]-vx)*k,oy+(n[i+1]-vy)*k]);return {pts,closed:/Z/i.test(part)};}).filter(p=>p.pts.length>1));
+      // Each state goes to one line (left to right in the map, top to bottom in the page); along its outline the
+      // points spread over the line out and back, so the shape folds flat into it.
+      const order=shapes.map((sh,i)=>{const p=sh.flatMap(s=>s.pts);return [i,p.reduce((a,q)=>a+q[0],0)/p.length];}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+      const targets=shapes.map(sh=>sh.map(s=>s.pts));
+      order.forEach((idx,rank)=>{
+        const [x1,y1,x2,y2]=lines[rank%lines.length];
+        targets[idx]=shapes[idx].map(({pts})=>{
+          const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+          const total=len[len.length-1]||1;
+          return pts.map((_,i)=>{const u=1-Math.abs(2*len[i]/total-1);return [x1+(x2-x1)*u,y1+(y2-y1)*u];});
+        });
+      });
+      el.classList.add('morph');
+      svg.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);
+      const paths=shapes.map(()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');return p;});
+      svg.replaceChildren(...paths);
+      const dur=ms('--dur-slow')*1.8||1300, start=performance.now();
+      const ease=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+      const step=now=>{
+        const t=Math.min(1,(now-start)/dur), e=ease(t);
+        shapes.forEach((sh,i)=>paths[i].setAttribute('d',sh.map((s,j)=>'M'+s.pts.map((p,q)=>{const g=targets[i][j][q];return `${(p[0]+(g[0]-p[0])*e).toFixed(1)} ${(p[1]+(g[1]-p[1])*e).toFixed(1)}`;}).join(' L')+(s.closed&&t<1?' Z':'')).join(' ')));
+        if(t<1) frame=requestAnimationFrame(step); else finish();
+      };
+      frame=requestAnimationFrame(step);
+      setTimeout(finish,dur+300);   // frames stop in a background tab: the page still comes in on time
+    };
+    // The lines start only once the page behind has been built (restore() runs at the end of this script):
+    // drawing them while the page is being built makes them stutter.
+    setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(done) return;
+      if(nation) svg.innerHTML=nation.areas.map(a=>`<path pathLength="1" d="${a.d}"/>`).join('');
+      setTimeout(morph,(ms('--dur-draw')||1600)+400);
+    })),0);
+    el.addEventListener('click',finish); addEventListener('keydown',finish,{once:true});
+  })();
+  const FIELD=id=>`--field:var(--c-${id});--on-field:var(--on-${id});--shape:var(--shape-${id});--deco:var(--deco-${id})`;
   let state = {anchor:'',kind:'',view:'home',theme:'',query:'',category:'',source:'',section:'',sort:'source',page:1,layout:'cards',item:'',type:''};
   let filtered = [];
   let toastTimer;
@@ -78,12 +183,29 @@
     if(r.title==='ラテンミクレン') return `<a class="${cls}" href="./map.html">${short?'市内地図':'LM市内地図（ラテンミクレンの街）を開く'} ›</a>`;
     return '';
   }
+  // A business card (名刺) and the career record of the same person open each other (scripts/cards.py).
+  function cardLinks(r){
+    const people=(r.people||[]).map(id=>recordById.get(id)).filter(Boolean);
+    const cards=r.cards||[];
+    return (people.length?`<p class="detail-actions">${people.map(p=>`<button class="button-primary" data-open="r:${p.id}">${esc(p.title)}の経歴を見る ›</button>`).join('')}</p>`:'')
+      +(cards.length?`<section class="detail-cards"><h3>名刺</h3>${cards.map(c=>`<button class="detail-card" data-open="r:${c.record}"><img src="${esc(c.src)}" alt="${esc(r.title)}の名刺" loading="lazy"></button>`).join('')}</section>`:'');
+  }
+  // A career's ties to the rest of the archive (scripts/ties.py): records naming the person, and the
+  // organisations of the career that are items themselves. The people list is ordered by their number.
+  const tieCount=r=>r.ties?r.ties.links.length+r.ties.words.length:0;
+  // How realistic the career reads, 1-10 (Claude's reading, scripts/plausibility.py): the people list's default order.
+  const realism=r=>r.plausibility?r.plausibility.score:-1;
+  function tiesHtml(r){
+    const t=r.ties; if(!t||!tieCount(r)) return '';
+    const links=t.links.map(id=>recordById.get(id)).filter(Boolean);
+    return `<section class="detail-ties"><h3>ほかの資料とのつながり</h3>${links.length?`<h4>この人が出てくる記録</h4><div class="wiki-related">${links.map(o=>`<button data-open="r:${o.id}"><strong>${esc(o.title)}</strong><span>${esc(sourceById.get(o.sourceId)?.name||'')} · ${esc(o.location)}</span></button>`).join('')}</div>`:''}${t.words.length?`<h4>経歴に出てくる、資料に項目のある組織・学校</h4><div class="chips">${t.words.map(w=>`<button class="chip" data-cross="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}</section>`;
+  }
   function recordCard(r) {
     const s = sourceById.get(r.sourceId);
     if(r.profileType==='career') {
       const entries=r.cells.filter(c=>c.col===3);
       const years=r.cells.filter(c=>c.col===4);
-      return `<article class="result-card career-card"><button class="card-open" data-open="r:${r.id}"><div class="card-meta"><span class="tag">人物経歴</span><span>${num(entries.length)} 件の記述</span></div><h3>${highlight(r.title)}</h3><p class="card-preview">${highlight(entries.slice(0,3).map(c=>c.display).join('\n'))}</p></button><div class="card-bottom"><span>${highlight(years.length?`${years[0].display} 〜 ${years[years.length-1].display}`:s.name)}</span>${bookmarkButton('r',r.id)}</div></article>`;
+      return `<article class="result-card career-card"><button class="card-open" data-open="r:${r.id}"><div class="card-meta"><span class="tag">人物経歴</span><span>${num(entries.length)} 件の記述${tieCount(r)?` · つながり ${num(tieCount(r))}`:''}</span></div><h3>${highlight(r.title)}</h3><p class="card-preview">${highlight(entries.slice(0,3).map(c=>c.display).join('\n'))}</p></button><div class="card-bottom"><span>${highlight(years.length?`${years[0].display} 〜 ${years[years.length-1].display}`:s.name)}</span><span class="card-links">${(r.cards||[]).slice(0,1).map(c=>`<button class="link" data-open="r:${c.record}">名刺 ›</button>`).join('')}${bookmarkButton('r',r.id)}</span></div></article>`;
     }
     return `<article class="result-card"><button class="card-open" data-open="r:${r.id}"><div class="card-meta"><span class="tag">${esc(catById.get(r.category))}</span><span>${esc(X.labels[r.kind]||X.labels.document)}</span></div><h3>${highlight(r.title)}</h3><p class="card-preview">${highlight(r.text.slice(0,600))}</p></button><div class="card-bottom"><span>${esc(s.name)}</span><span class="card-links">${cityMapLink(r,'link',true)}${bookmarkButton('r',r.id)}</span></div></article>`;
   }
@@ -190,7 +312,12 @@
         return `<li><span class="rep-term">${esc(row[ti])}</span><div class="rep-body"><span class="rep-no">第${esc(row[ni])}代</span><strong>${personLink(reps.record,row[pi])}</strong>${ai>=0&&row[ai]?`<p>${esc(row[ai])}</p>`:''}${ch?`<button class="text-button" data-jump="w-${ch.id}">社史「${esc(ch.title)}」で読む ›</button>`:''}</div></li>`;}).join('')}</ol>`;
     }
     const orgHtml=diagrams.length?`<section class="wiki-section" id="w-org"><p class="eyebrow">他の資料から</p><h2>組織図</h2><p class="muted">${diagrams.map(d=>esc(sourceById.get(d.sourceId).name)).join('、')} のSmartArtから読み取った親子関係です。社長・所長名は、このWikiページの経営者表と会社名が一致したものを表示しています。</p>${diagrams.map(d=>`${orgChart(d,people)}<button class="link wiki-open" data-open="r:${d.id}">組織図の出典を見る ›</button>`).join('')}</section>`:'';
-    const lastOrg=body.reduce((at,r,i)=>r.kind==='organization'?i:at,-1);
+    // The order on the page: the Wiki's sections, the org chart after the last organisation section, and the
+    // executives' table (経営者) right after the org chart, before the history (作者、2026-12-09).
+    const execs=orgHtml?body.find(r=>r.kind==='organization'&&r.title==='経営者'):null;
+    const rest=body.filter(r=>r!==execs);
+    const lastOrg=rest.reduce((at,r,i)=>r.kind==='organization'?i:at,-1);
+    const items=orgHtml&&lastOrg<0?[...rest.map(r=>({r})),{org:true},...(execs?[{r:execs}]:[])]:rest.flatMap((r,i)=>orgHtml&&i===lastOrg?[{r},{org:true},...(execs?[{r:execs}]:[])]:[{r}]);
     const sectionHtml=r=>{
       const parent=r.context.length>2?r.context[r.context.length-2]:'';
       const content=r===reps?.record?timeline:webBlocks(r,r.blocks);
@@ -200,11 +327,11 @@
     for(const r of others){const k=r.kind||'document';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
     const keys=s.keywords||[];
     const relatedHtml=others.length?`<section class="wiki-section" id="w-related"><p class="eyebrow">ほかの資料から</p><h2>他の資料に出てくる${esc(keys.join('・'))}</h2><p class="muted">ほかの資料で「${keys.map(esc).join('」「')}」を含む項目です。言及があることを示すもので、グループへの所属を確定したものではありません。</p>${[...groups].map(([kind,list])=>`<h3>${esc(X.labels[kind]||X.labels.document)}<small>${num(list.length)}</small></h3><div class="wiki-related">${list.map(r=>`<button data-open="r:${r.id}"><strong>${esc(r.title.split('\n')[0])}</strong><span>${esc(snippet(r.text,keys))}</span><small>${esc(sourceById.get(r.sourceId).name)}</small></button>`).join('')}</div>`).join('')}</section>`:'';
-    const toc=[...body.flatMap((r,i)=>[`<li class="${r.context.length>2?'sub':''}"><button data-jump="w-${r.id}">${esc(r.title)}</button></li>`,...(i===lastOrg&&orgHtml?['<li class="sub"><button data-jump="w-org">組織図</button></li>']:[])]),...(others.length?[`<li><button data-jump="w-related">他の資料に出てくる${esc(keys.join('・'))}</button></li>`]:[])].join('');
+    const toc=[...items.map(({r,org})=>org?'<li class="sub"><button data-jump="w-org">組織図</button></li>':`<li class="${r.context.length>2?'sub':''}"><button data-jump="w-${r.id}">${esc(r.title)}</button></li>`),...(others.length?[`<li><button data-jump="w-related">他の資料に出てくる${esc(keys.join('・'))}</button></li>`]:[])].join('');
     const names=new Set(people.map(p=>p.title));
     $('page-view').innerHTML=`<header class="wiki-hero"><div><p class="eyebrow">Wikiページ · ${esc(catById.get(s.category))}</p><h1 class="page-title">${esc(s.name)}</h1><div class="wiki-lead">${lead}</div>${glance}<p class="muted wiki-meta">Wikiの最終更新 ${esc(s.lastModified||'不明')} · 取り込み ${esc(dateTime(s.fetchedAt))} · <a class="link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">元のWikiページ ›</a></p></div>${logo?`<figure class="wiki-logo"><img src="${esc(logo.local)}" alt="${esc(s.name)}のロゴ（${esc(logo.alt)}）"></figure>`:''}</header>
       <div class="stats wiki-stats">${[[body.length,'節'],[names.size,'登場する人物'],[reps?reps.block.rows.length-1:0,'代のグループ代表'],[related.length,'他資料の関連項目']].filter(([n])=>n).map(([n,t])=>`<div class="stat"><strong>${num(n)}</strong><span>${t}</span></div>`).join('')}</div>
-      <div class="wiki-layout"><nav class="wiki-toc" aria-label="目次"><p class="eyebrow">目次</p><ol>${toc}</ol></nav><article class="wiki-body">${body.map((r,i)=>sectionHtml(r)+(i===lastOrg?orgHtml:'')).join('')}${lastOrg<0?orgHtml:''}${relatedHtml}</article></div>`;
+      <div class="wiki-layout"><nav class="wiki-toc" aria-label="目次"><p class="eyebrow">目次</p><ol>${toc}</ol></nav><article class="wiki-body">${items.map(({r,org})=>org?orgHtml:sectionHtml(r)).join('')}${relatedHtml}</article></div>`;
     if(state.anchor) requestAnimationFrame(()=>document.getElementById('w-'+state.anchor)?.scrollIntoView({block:'start'}));
   }
   // Squarified treemap: the archive's make-up by field, as large blocks of color.
@@ -224,11 +351,12 @@
     return out;
   }
   function mapPreview(){
+    // On the home page the subway is drawn in black and greys (the author, 2026-12-09); map.html keeps its colors.
     const m=D.mapPreview;if(!m)return '';
     const pts=m.lines.flatMap(l=>l.path);const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
     const [x0,y0,x1,y1]=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
     // Line colors come from the workbook (data), not from the design palette.
-    return `<svg class="unit-art map-art" viewBox="${x0-1} ${y0-1} ${x1-x0+2} ${y1-y0+2}" aria-hidden="true">${m.lines.map((l,i)=>`<polyline class="draw" style="--i:${i};stroke:${esc(l.color)}" points="${l.path.map(p=>p.join(',')).join(' ')}"/>`).join('')}${m.stations.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".28"/>`).join('')}</svg>`;
+    return `<svg class="unit-art map-art" viewBox="${x0-1} ${y0-1} ${x1-x0+2} ${y1-y0+2}" aria-hidden="true">${m.lines.map((l,i)=>`<polyline class="draw" style="--i:${i}" points="${l.path.map(p=>p.join(',')).join(' ')}"/>`).join('')}${m.stations.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".28"/>`).join('')}</svg>`;
   }
   function floorsArt(b){
     const n=b.rows.length;const cols=b.columns.length;
@@ -265,7 +393,7 @@
   function renderWikiHome(){
     const pages=webSources.map(s=>({s,f:wikiFacts(s)}));
     const feature=pages.find(p=>p.s.nav)||pages[0];
-    $('wiki-intro').textContent=`wikiwiki.jp に書いたラテンミトラン連邦皇国の${num(pages.length)}ページを、取り込んだ時点の本文・表・画像のまま読めます。`;
+    $('wiki-intro').textContent=`wikiwiki.jp に書いたラテンミトランの${num(pages.length)}ページを、取り込んだ時点の本文・表・画像のまま読めます。`;
     if(!feature){$('wiki-feature').innerHTML='';$('wiki-pages').innerHTML='';return;}
     const {s,f}=feature;
     const figures=[[f.chapters,'節'],[f.people,'登場する人物'],[f.reps?f.reps.block.rows.length-1:0,'代のグループ代表']].filter(([n])=>n);
@@ -279,6 +407,10 @@
   }
   function renderHome() {
     const imagesCount=D.sources.filter(s=>['PNG','JPG','JPEG','SVG'].includes(s.format)).length;
+    // The country itself behind the title: the states traced from the hand-drawn national map (scripts/nation_map.py).
+    const outline=blocks.find(b=>b.type==='nationmap'), country=$('hero-country');
+    if(outline){const [x,y,w,h]=outline.viewBox;country.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);country.style.aspectRatio=`${w} / ${h}`;country.innerHTML=outline.areas.map(a=>`<path d="${a.d}"/>`).join('');}
+    else country.remove();
     $('stats').innerHTML = [[themes.length,'テーマ'],[blocks.length,'まとまり'],[webSources.length,'Wikiページ'],[D.records.length,'検索項目']].map(([n,t])=>`<div class="stat"><strong>${num(n)}</strong><span>${t}</span></div>`).join('');
     // Tile area: how many whole blocks (tables, maps, slides …) each field holds.
     const cats=D.categories.map(c=>({id:c.id,name:c.name,value:blocks.filter(b=>b.category===c.id).length,items:D.records.filter(r=>r.category===c.id).length})).filter(c=>c.value).sort((a,b)=>b.value-a.value);
@@ -333,7 +465,7 @@
     const sheet=b.sheetId?X.href(b.sheetId):'';
     const where=B.TYPE[b.type];
     const body=B.render(b,{open:expanded.has(b.id),sheetHref:sheet,wikiAction:`<button class="button-primary" data-wiki="${s.id}">Wikiページを開く ›</button>`});
-    return `<article class="block kind-${b.type}" id="b-${b.id}"><header class="block-head"><div><p class="eyebrow">${esc(where)}</p><h3>${esc(b.title)}</h3><p class="block-origin">出典 ${esc(originOf(b))}</p>${b.note?`<p class="block-note">${esc(b.note)}</p>`:''}</div><div class="block-actions"><span class="block-size">${num(B.size(b))}${B.unit(b)}</span>${['wiki','gallery','pages'].includes(b.type)?'':`<button class="text-button" data-md="${b.id}">Markdownでコピー</button>`}${sheet&&b.type!=='places'&&b.type!=='layout'?`<a class="link" href="${sheet}">元シート ›</a>`:''}</div></header><div class="block-body">${body}</div></article>`;
+    return `<article class="block kind-${b.type}" id="b-${b.id}"><header class="block-head"><div><p class="eyebrow">${esc(where)}</p><h3>${esc(b.title)}</h3><p class="block-origin">出典 ${esc(originOf(b))}</p>${b.note?`<p class="block-note">${esc(b.note)}</p>`:''}</div><div class="block-actions"><span class="block-size">${num(B.size(b))}${B.unit(b)}</span>${['wiki','gallery','pages','model'].includes(b.type)?'':`<button class="text-button" data-md="${b.id}">Markdownでコピー</button>`}${sheet&&b.type!=='places'&&b.type!=='layout'?`<a class="link" href="${sheet}">元シート ›</a>`:''}</div></header><div class="block-body">${body}</div></article>`;
   }
   // ピックアップ: four careers of different kinds, first on the people pages (scripts/pickups.py).
   function pickupsHtml(){
@@ -374,7 +506,7 @@
     const table=`<details class="stat-table"><summary>表で見る</summary><table><thead><tr><th>年代</th><th>記述</th></tr></thead><tbody>${c.decades.map(d=>`<tr><td>${d.decade}年代</td><td>${num(d.entries)}件</td></tr>`).join('')}</tbody></table></details>`;
     return `<section class="career-stats" style="${FIELD('people')}" aria-labelledby="career-stats-title">
       <h3 id="career-stats-title">経歴の全体</h3>
-      <p class="career-stats-lead">${c.sources.map(id=>esc(sourceById.get(id)?.name||'')).join('、')}に載る${num(c.people)}人の経歴をまとめた数字です。日本の実在の大学・企業が中心の経歴${num(c.leftOut)}件は、架空の世界の設定ではないため除いています。</p>
+      <p class="career-stats-lead">${c.sources.map(id=>esc(sourceById.get(id)?.name||'')).join('、')}に載る${num(c.people)}人の経歴をまとめた数字です。</p>
       <div class="career-figures"><div class="stat"><strong>${num(c.people)}</strong><span>人</span></div><div class="stat"><strong>${num(c.entries)}</strong><span>件の学歴・職歴の記述</span></div>${c.medianSpan!=null?`<div class="stat"><strong>${num(c.medianSpan)}年</strong><span>最初と最後の年の差（中央値）</span></div>`:''}<div class="stat"><strong>${num(c.ipPeople)}</strong><span>人がIP学位を持つ</span></div></div>
       <div class="career-charts"><div class="career-chart career-chart-wide"><h4>記述が始まる年代</h4>${columns}${table}</div>
       <div class="career-chart"><h4>最終学歴の段階</h4>${bars(c.levels,'people','label')}</div>
@@ -389,8 +521,9 @@
   }
   function countryBand(){
     const c=D.country; if(!c||!c.facts.length) return '';
+    // 時代 is the author's word (2026-12-09), not a wiki fact: it is written here, not in country_profile.py.
     const pick=['位置','政体','首都','州','議会'].map(l=>c.facts.find(f=>f.label===l)).filter(Boolean);
-    return `<div class="country-band-inner" style="${FIELD('government')}"><span class="country-band-shape" aria-hidden="true"></span><div class="country-band-title"><span class="unit-eyebrow">国の基本</span><strong>${esc(c.name)}</strong></div><dl class="country-band-facts">${pick.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl><button class="country-band-open" data-theme="country">国の概要を見る ›</button></div>`;
+    return `<div class="country-band-inner" style="${FIELD('government')}"><span class="country-band-shape" aria-hidden="true"></span><div class="country-band-title"><span class="unit-eyebrow">国の基本</span><strong>${esc(c.short||c.name)}</strong></div><dl class="country-band-facts"><div><dt>時代</dt><dd>現代</dd></div>${pick.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl><button class="country-band-open" data-theme="country">国の概要を見る ›</button></div>`;
   }
   // The menus of the top bar: fields and their themes, the maps, the wiki pages (LMI first and large).
   let openMenuKey='';
@@ -482,6 +615,8 @@
     $('category-select').value = state.category;
     $('source-select').value = state.source;
     $('sort-select').value = state.sort;
+    $('sort-select').options[0].textContent=people?'現実味のある順':'資料順';
+    $('sort-ties').hidden=!people;
     $('kind-select').value = state.kind;
     $('kind-select').closest('label').hidden=people||state.view==='sources';
     const careerSource=D.sources.find(s=>s.name==='LMU人物経歴.xlsx');
@@ -504,6 +639,8 @@
     else entries = D.records.map(r=>({type:'r',item:r}));
     const terms = normal(state.query).split(' ').filter(Boolean);
     entries = entries.filter(({type,item})=>(state.view==='people'||((!state.category||item.category===state.category)&&(!state.source||(type==='s'?item.id:item.sourceId)===state.source)&&(!state.section||item.section===state.section)&&(!state.kind||(item.kind||'document')===state.kind)))&&terms.every(t=>searchable.get(type+':'+item.id)?.includes(t)));
+    if (state.view==='people'&&state.sort==='ties') entries.sort((a,b)=>tieCount(b.item)-tieCount(a.item));
+    else if (state.view==='people'&&state.sort!=='name') entries.sort((a,b)=>realism(b.item)-realism(a.item)||tieCount(b.item)-tieCount(a.item));
     if (state.sort==='name') entries.sort((a,b)=>(a.item.title||a.item.name).localeCompare(b.item.title||b.item.name,'ja'));
     return entries;
   }
@@ -511,7 +648,7 @@
     filtered = resultList();
     const pages = Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
     state.page = Math.max(1,Math.min(pages,Number(state.page)||1));
-    $('result-count').textContent = `${num(filtered.length)} 件${state.query?' /「'+state.query+'」':''}${state.source?' / '+sourceById.get(state.source).name:''}`;
+    $('result-count').textContent = `${num(filtered.length)} 件${state.query?' /「'+state.query+'」':''}${state.source?' / '+sourceById.get(state.source).name:''}${state.view==='people'&&state.sort!=='name'&&state.sort!=='ties'?' · 現実にありそうな経歴から順に（Claudeが経歴を読んで付けた順）':''}`;
     $('cards-button').classList.toggle('selected',state.layout==='cards'); $('cards-button').setAttribute('aria-pressed',String(state.layout==='cards'));
     $('table-button').classList.toggle('selected',state.layout==='table'); $('table-button').setAttribute('aria-pressed',String(state.layout==='table'));
     const page = filtered.slice((state.page-1)*PAGE_SIZE,state.page*PAGE_SIZE);
@@ -526,7 +663,7 @@
   function render() {
     const home = state.view==='home';
     const titles={logos:'ロゴ一覧',home:'ホーム',records:'検索',people:'人物経歴',sources:'資料',saved:'ブックマーク',page:sourceById.get(state.source)?.name||'',theme:themeById.get(state.theme)?.title||'',topic:catById.get(state.category)||''};
-    document.title=home?'LM世界アーカイブ':`${titles[state.view]} | LM世界アーカイブ`;
+    document.title=home?'架空国家ラテンミトランの全て':`${titles[state.view]} | 架空国家ラテンミトランの全て`;
     const pageView=state.view==='page';
     const topicView=['topic','theme','logos'].includes(state.view);
     $('home-view').hidden = !home; $('explorer-view').hidden=home||pageView||topicView; $('page-view').hidden=!pageView; $('topic-view').hidden=!topicView;
@@ -558,7 +695,7 @@
       html=`<div class="detail-meta"><span class="file-format">${esc(s.format)}</span><span class="tag">${esc(catById.get(s.category))}</span>${status(s)}</div><h2>${esc(s.name)}</h2>${s.format==='WEB'?`<p><a class="link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(decodeURI(s.url))} ›</a></p><p class="muted">Wikiの最終更新：${esc(s.lastModified||'不明')} · 取り込み：${esc(dateTime(s.fetchedAt))}</p>`:`<p>${esc(s.path)} · ${size(s.size)}</p>`}<p>${s.status==='imported'?`${num(s.count)}項目を収録しています。${s.format==='WEB'?'見出しごとの本文と、表に載っている人物を一件ずつ読めます。':'資料全体またはシートを選んで読み進められます。'}`:s.status==='online'?'この資料はOneDriveのオンラインのみの状態です。Finderでダウンロードしたあと、索引を更新すると対応するOffice資料の本文を収録できます。':s.status==='error'?'この資料は読み込みに失敗しました。ファイルを確認し、索引を更新してください。':'資料名と分類を登録しています。この形式の本文・画像の表示にはまだ対応していません。'}</p>${s.error?`<p>${esc(s.error)}</p>`:''}<div class="detail-actions">${s.format==='WEB'&&s.status==='imported'?`<button class="button-primary" data-wiki="${s.id}">ページ全体を読む ›</button>`:blocksOf(s.id).length?`<button class="button-primary" data-source="${s.id}">この資料のテーマを開く ›</button>`:''}${s.count?`<button class="button-secondary" data-read="${s.id}">${s.format==='WEB'?'項目ごとに探す ›':'この資料の本文を読む ›'}</button>`:''}${bookmarkButton('s',s.id)}<button class="text-button" data-copy>この画面のURLをコピー</button></div>${s.sections.length?`<h3>${s.format==='WEB'?'見出しから読む':'シート・区分から読む'}</h3><div class="section-list">${s.sections.map(section=>`<button class="chip" data-read="${s.id}" data-section="${esc(section)}">${esc(section)}</button>`).join('')}</div>`:''}${s.format==='WEB'?`<h3>目次</h3><ol class="web-toc">${D.records.filter(r=>r.sourceId===s.id&&r.kind!=='person').map(r=>`<li><button class="text-button" data-open="r:${r.id}">${esc(r.location==='冒頭'?r.title:r.location)}</button></li>`).join('')}</ol>`:''}${s.format==='XLSX'?`<h3>元シートの配置</h3><div class="section-list">${(D.sheets||[]).filter(sheet=>sheet.sourceId===s.id).map(sheet=>`<a class="chip sheet-open-link" href="${X.href(sheet.id)}">${esc(sheet.name)} ›</a>`).join('')}</div>`:''}<p class="detail-source">${s.format==='WEB'?'Webページは取り込み時に保存したスナップショットを表示しています。最新の内容は scripts/web_sources.py --fetch で再取得してください。':'分類はファイル名をもとにした整理用の仮分類です。'}</p>`;
     } else {
       const r=item;const s=sourceById.get(r.sourceId);
-      html=`<div class="detail-meta"><span class="tag">${esc(catById.get(r.category))}</span><span class="muted">${esc(r.location)}</span></div><h2>${esc(r.title)}</h2><div class="detail-actions">${bookmarkButton('r',r.id)}<button class="text-button" data-copy>この画面のURLをコピー</button><button class="text-button" data-read="${s.id}" data-section="${esc(r.section)}">同じ資料を読む ›</button>${r.blockId&&blockById.get(r.blockId)?`<button class="text-button" data-theme="${blockById.get(r.blockId).theme}" data-anchor="${r.blockId}">「${esc(themeById.get(blockById.get(r.blockId).theme)?.title||'')}」で見る ›</button>`:''}</div>`+(cityMapLink(r)?`<p>${cityMapLink(r,'button-primary')}</p>`:'');
+      html=`<div class="detail-meta"><span class="tag">${esc(catById.get(r.category))}</span><span class="muted">${esc(r.location)}</span></div><h2>${esc(r.title)}</h2><div class="detail-actions">${bookmarkButton('r',r.id)}<button class="text-button" data-copy>この画面のURLをコピー</button><button class="text-button" data-read="${s.id}" data-section="${esc(r.section)}">同じ資料を読む ›</button>${r.blockId&&blockById.get(r.blockId)?`<button class="text-button" data-theme="${blockById.get(r.blockId).theme}" data-anchor="${r.blockId}">「${esc(themeById.get(blockById.get(r.blockId).theme)?.title||'')}」で見る ›</button>`:''}</div>`+(cityMapLink(r)?`<p>${cityMapLink(r,'button-primary')}</p>`:'')+cardLinks(r)+tiesHtml(r);
       if(s.format==='WEB'){const home=r.kind==='person'?D.records.filter(c=>c.sourceId===s.id&&c.kind!=='person'&&(r.location===c.location||r.location.startsWith(c.location+' › '))).sort((a,b)=>b.location.length-a.location.length)[0]:r;html+=`<p><button class="button-primary" data-wiki="${s.id}" data-anchor="${home&&home.location!=='冒頭'?home.id:''}">${esc(s.name)} の全体ページで読む ›</button></p>`+webRecord(r,s);}
       else if(r.sheetId) html+=X.render(r);
       else if(r.cells) html+=`<div class="table-scroll"><table class="detail-table"><thead><tr><th>セル・項目</th><th>設定本文</th></tr></thead><tbody>${r.cells.map(c=>`<tr><td>${esc(c.cell)}${c.label?'<br>'+esc(c.label):''}</td><td>${esc(c.value)}${c.formula?`<span class="formula">数式: =${esc(c.formula)}</span>`:''}${c.value.trim() && c.value.length<=100 && !/^[\d.,+%\s-]+$/.test(c.value)?`<br><button class="text-button" data-cross="${esc(c.value)}">この語を横断検索 ›</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
@@ -631,7 +768,7 @@
     else if(el.dataset.save){const key=el.dataset.save;bookmarks.has(key)?bookmarks.delete(key):bookmarks.add(key);try{localStorage.setItem('world-archive-bookmarks-v2',JSON.stringify([...bookmarks]));toast(bookmarks.has(key)?'ブックマークに保存しました':'ブックマークから削除しました');}catch{toast('この環境では保存できません。ブラウザの設定を確認してください。');}if(state.view!=='home')renderResults();if($('detail').open)showDetail(state.type,state.item,false);}
     else if(el.dataset.read){navigate({view:'records',source:el.dataset.read,section:el.dataset.section||'',category:'',query:'',kind:''});window.scrollTo(0,0);}
     else if(el.dataset.cross){navigate({view:'records',query:el.dataset.cross,category:'',source:'',section:'',kind:''});window.scrollTo(0,0);}
-    else if(el.dataset.page){state.page=Number(el.dataset.page);writeURL();renderResults();$('explorer-title').scrollIntoView({block:'start'});}
+    else if(el.dataset.page){state.page=Number(el.dataset.page);writeURL();renderResults();document.querySelector('#explorer-view .results-header').scrollIntoView({block:'start'});}  // To the list's own head (count and layout), not above the stats and picks.
     else if(el.hasAttribute('data-copy')){try{await navigator.clipboard.writeText(location.href);toast('URLをコピーしました');}catch{toast('アドレスバーのURLをコピーしてください');}}
     else if(el.hasAttribute('data-about')||['help','about-open'].includes(el.id))$('about').showModal();
     else if(el.id==='about-close')$('about').close();
