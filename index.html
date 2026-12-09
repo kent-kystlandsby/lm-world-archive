@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@200;300;400;500&amp;display=swap">
   <link rel="stylesheet" href="./tokens.css?v=bbd74e846581">
   <link rel="stylesheet" href="./style.css?v=43ea3572ec16">
-  <script src="./data.js?v=c9e21746551d" defer></script>
+  <script src="./data.js?v=28640ec58250" defer></script>
   <script src="./blocks.js?v=09eea22680d2" defer></script>
   <script src="./excel-view.js?v=d25ae28cd5c7" defer></script>
-  <script src="./app.js?v=a996af2ecc9c" defer></script>
+  <script src="./app.js?v=a2394cf6ed3c" defer></script>
 </head>
 <body>
   <div id="intro" class="intro" aria-hidden="true"><svg id="intro-country" class="intro-country"></svg><p class="intro-name" lang="en">Welcome to Latin Mittlan</p></div>
@@ -59,6 +59,10 @@
         <div class="section-heading"><h2 id="wiki-title">Wikiから読む</h2><p id="wiki-intro">wikiwiki.jp に書いたラテンミトランのページを、取り込んだ時点の本文・表・画像のまま読めます。</p></div>
         <div class="wiki-home"><div id="wiki-feature"></div><ol id="wiki-pages" class="wiki-pages"></ol></div>
       </section>
+      <section class="home-themes" aria-labelledby="themes-title">
+        <div class="section-heading"><h2 id="themes-title">テーマで読む</h2><p>ファイルごとではなく、書かれている内容ごとに。表・図・本文をテーマにまとめ、元のファイルは出典として添えています。</p></div>
+        <div id="theme-index" class="theme-index"></div>
+      </section>
       <section class="home-units" aria-labelledby="units-title">
         <div class="home-units-inner">
           <div class="section-heading"><h2 id="units-title">まとまりで読む</h2><p>地図、フロア表、カリキュラム、組織図。資料の作者が組んだ形のまま開けます。</p></div>
@@ -68,10 +72,6 @@
       <section class="home-fields" aria-labelledby="fields-title">
         <div class="section-heading"><h2 id="fields-title">分野から読む</h2><p>分野ごとに、テーマとその表・図・本文を並べています。</p></div>
         <div id="category-grid" class="fields"></div>
-      </section>
-      <section class="home-themes" aria-labelledby="themes-title">
-        <div class="section-heading"><h2 id="themes-title">テーマで読む</h2><p>ファイルごとではなく、書かれている内容ごとに。表・図・本文をテーマにまとめ、元のファイルは出典として添えています。</p></div>
-        <div id="theme-index" class="theme-index"></div>
       </section>
       <section class="home-more">
         <button class="people-entry" data-view="people"><span><strong>人物経歴</strong><span>一人ひとりの学歴と職歴を年表で読む。</span></span><span class="link">人物を見る ›</span></button>

@@ -134,8 +134,9 @@
     setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(done) return;
       if(nation) svg.innerHTML=nation.areas.map(a=>`<path pathLength="1" d="${a.d}"/>`).join('');
-      // The lines move on as soon as they are drawn: no still frame in between (作者「最初の静止画ちょっと長い」).
-      setTimeout(morph,(ms('--dur-draw')||1200)+150);
+      // The lines move on before the drawing has quite settled: the eased draw is 97% done at 80% of its time and
+      // the rest looks still, so the morph starts there (作者「最初の静止画ちょっと長い」「もう少し短く」).
+      setTimeout(morph,(ms('--dur-draw')||1200)*0.8);
     })),0);
     el.addEventListener('click',finish); addEventListener('keydown',finish,{once:true});
   })();
